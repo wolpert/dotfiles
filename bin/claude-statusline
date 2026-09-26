@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Claude Code status line. Reads session JSON on stdin, prints one line.
+j=$(cat)
+g() { jq -r "$1 // empty" <<<"$j"; }
+
+dir=$(basename "$(g .workspace.current_dir)")
+model=$(g .model.display_name)
+effort=$(g .effort.level)
+ctx=$(g '(.context_window.used_percentage // empty) | floor')
+cost=$(g .cost.total_cost_usd)
+h5=$(g '(.rate_limits.five_hour.used_percentage // empty) | floor')
+fast=$([ "$(g .fast_mode)" = true ] && echo " ⚡")
+
+# Health color: green <50%, yellow <80%, red otherwise (worst of context and 5h limit)
+worst=$(( ${ctx:-0} > ${h5:-0} ? ${ctx:-0} : ${h5:-0} ))
+if [ "$worst" -lt 50 ]; then c=32; elif [ "$worst" -lt 80 ]; then c=33; else c=31; fi
+
+printf '📁 %s | %s%s%s | \e[%smctx %s%%\e[0m' "$dir" "$model" "${effort:+/$effort}" "$fast" "$c" "${ctx:-0}"
+[ -n "$h5" ] && printf ' | 5h %s%%' "$h5"
+[ -n "$cost" ] && printf ' | $%.2f' "$cost"
+exit 0

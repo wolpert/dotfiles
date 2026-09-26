@@ -30,6 +30,7 @@
     (setq org-agenda-files
           (list "~/workspace/home/org/"
                 "~/workspace/home/org-roam/journal/"
+                "~/workspace/home/org-roam/projects/"
                 "~/workspace/home/org-roam/"))
     (setq org-startup-folded 'show2levels)
 

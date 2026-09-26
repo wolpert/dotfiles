@@ -20,7 +20,7 @@
 
 (defun nemacs-load (file &optional ignore)
   "Load FILE from my elisp dir.  Set IGNORE non-nil to swallow errors."
-  (let ((full-file (f-join "~/dotfiles/elisp" file)))
+  (let ((full-file (f-join "~/elisp" file)))
     (if ignore
         (ignore-errors (load-file full-file))
       (load-file full-file))))

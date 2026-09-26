@@ -1,0 +1,613 @@
+#+TITLE: The Zettelkasten Manual
+#+SUBTITLE: Building a lasting body of knowledge with org-roam
+#+AUTHOR: Ned Wolpert
+#+LANGUAGE: en
+#+OPTIONS: H:3 num:t toc:nil author:t ':t
+
+#+TEXINFO_FILENAME: zettelkasten.info
+#+TEXINFO_DIR_CATEGORY: Emacs
+#+TEXINFO_DIR_NAME: Zettelkasten: (zettelkasten)
+#+TEXINFO_DIR_DESC: Note-taking method and org-roam workflow.
+
+#+MACRO: kbd @@texinfo:@kbd{$1}@@
+#+MACRO: file @@texinfo:@file{$1}@@
+
+# This file is the source of the Info manual.  Edit it here, then
+# rebuild with "make info" from the dotfiles directory.  Never edit
+# zettelkasten.info by hand.
+
+* Copying
+:PROPERTIES:
+:COPYING:  t
+:END:
+
+This manual describes the Zettelkasten method as practised in this
+Emacs configuration, and the org-roam setup that supports it.  It is
+the authoritative reference: when the configuration and this manual
+disagree, one of them is wrong and must be corrected.
+
+* Introduction
+#+CINDEX: introduction
+#+CINDEX: Zettelkasten, definition
+
+A /Zettelkasten/ (German for "slip box") is a collection of small,
+self-contained notes that are densely linked to one another.  The
+method was made famous by the sociologist Niklas Luhmann, who used it
+to write some seventy books and hundreds of articles.  His claim was
+not that the box stored his knowledge, but that it /thought with him/:
+by following links between old notes, he found connections he had not
+consciously made.
+
+That is the goal of this system.  It is not an archive.  An archive
+answers the question "where did I put that?"  A Zettelkasten answers
+the question "what do I actually understand, and how does it connect?"
+
+This manual is organised in the order you will need it:
+
+- [[*Principles]] explains the rules that make the method work.  Read
+  it once, carefully.
+- [[*Note Types]] describes each kind of note and when to use it.
+- [[*Daily Practice]] and [[*The Weekly Review]] describe the routine.
+- [[*Linking]] and [[*Refactoring Notes]] cover the craft of
+  maintaining the collection.
+- [[*Key Reference]] and [[*Configuration Reference]] are for looking
+  things up.
+
+** Reading This Manual
+#+CINDEX: Info, navigating
+#+CINDEX: accessibility
+
+This manual is an Info document.  Every part of it is plain text,
+reachable from the keyboard, and readable by a screen reader.  The
+essential commands are:
+
+- {{{kbd(SPC)}}} :: Scroll forward, moving to the next node at the end.
+- {{{kbd(n)}}} and {{{kbd(p)}}} :: Go to the next or previous node at
+  the same level.
+- {{{kbd(u)}}} :: Go up to the parent node.
+- {{{kbd(l)}}} :: Go back to the last node you visited.
+- {{{kbd(m)}}} :: Choose a menu item by name, with completion.
+- {{{kbd(i)}}} :: Look up a topic in the index.  This is the fastest
+  way to find anything.
+- {{{kbd(s)}}} :: Search the whole manual for a string.
+- {{{kbd(q)}}} :: Quit.
+
+Open the manual at any time with {{{kbd(C-c n h)}}}, or through
+{{{kbd(C-h i)}}} followed by {{{kbd(m Zettelkasten RET)}}}.
+
+* Principles
+#+CINDEX: principles
+
+The method rests on five principles.  Each one exists for a reason,
+and each is stated with that reason, so that you can apply it to cases
+this manual does not anticipate.
+
+** Atomicity
+#+CINDEX: atomicity
+#+CINDEX: one idea per note
+
+*A concept note contains exactly one idea.*
+
+An idea is something you could state as a single sentence and then
+defend.  "Speculative decoding trades extra compute for lower latency"
+is an idea.  "LLMs" is not; it is a subject, and a subject is a place
+where ideas collect.
+
+The reason is linking.  A link says "this idea relates to that idea."
+If a note holds twelve ideas, a link to it says almost nothing,
+because the reader cannot tell which of the twelve is meant.  Small
+notes make precise links possible, and precise links are the whole
+value of the system.
+
+The practical test: /can you give the note a title that is a
+statement rather than a topic?/  If not, the note is either not yet
+understood or holds more than one idea.
+
+** Autonomy
+#+CINDEX: autonomy
+
+*A note must make sense on its own.*
+
+You will arrive at notes years from now by following a link, with none
+of the context you have today.  Write for that reader.  Define terms,
+name the source, and do not rely on "as discussed above."
+
+** Your Own Words
+#+CINDEX: own words
+#+CINDEX: copying, avoiding
+
+*Concept notes are written in your own words.*
+
+Copying a passage feels like learning; it is not.  Restating an idea
+forces you to find out whether you understand it.  Quotations belong
+in literature notes, clearly marked, and the concept note that follows
+states what /you/ take from them.
+
+** Links Carry Meaning
+#+CINDEX: links, context of
+
+*Every link says why it exists.*
+
+A bare list of links is a pile.  Write the link inside a sentence that
+explains the relationship: "This is the mechanism behind /link/",
+"This contradicts /link/ because...", "An example of /link/".  The
+sentence is what makes the link useful when you follow it later.
+
+** Structure Emerges
+#+CINDEX: structure, emergent
+#+CINDEX: folders, why not
+
+*Do not design a hierarchy in advance.*
+
+Folders and outlines force every idea into exactly one place, decided
+before you understand it.  In a Zettelkasten an idea lives in one
+note but can be reached from many.  Structure appears when clusters of
+linked notes grow large enough to deserve a hub note (see [[*Hub
+Notes]]).  The subdirectories in this system record what /kind/ of
+note something is, never what /subject/ it belongs to.
+
+* Note Types
+#+CINDEX: note types
+
+Every note belongs to exactly one type.  The type determines where
+the note is stored, which template creates it, and what it is for.
+
+- Journal :: Fleeting notes, captured quickly each day.
+- Literature :: Notes on something you read, watched, or heard.
+- Concept :: Permanent notes; one idea each.  The heart of the system.
+- Entity :: A person, organisation, tool, or place.
+- Project :: Work with a goal and an end.
+
+Create any note other than a journal entry with {{{kbd(C-c n n)}}}
+(~org-roam-capture~), then press the template key given in each
+section below.  When you insert a link with {{{kbd(C-c n i)}}} to a
+note that does not yet exist, the same template menu appears.
+
+** Journal Notes
+#+CINDEX: journal
+#+CINDEX: fleeting notes
+#+CINDEX: dailies
+
+- Directory :: {{{file(journal/)}}}
+- Created by :: {{{kbd(C-c n c)}}} or {{{kbd(C-c n d)}}}
+
+The journal holds /fleeting notes/: raw thoughts, observations,
+tasks, and meeting notes, captured as fast as possible.  The only rule
+is speed.  Do not organise, do not polish, do not decide where
+something belongs.  That work happens later, in [[*The Weekly Review]].
+
+Each day has one file, titled with the date and weekday, containing
+five sections:
+
+- Focus :: What today is for.  One or two lines, written in the
+  morning.
+- Log :: Timestamped entries.  Most captures land here.
+- Tasks :: TODO items.  These appear in the agenda.
+- Meetings :: One entry per meeting, with its tags.
+- Review :: Written at day's end.  Which entries deserve to become
+  permanent notes?
+
+A journal entry is not knowledge; it is a candidate.  A fleeting note
+that is never processed has done its job only if it was a task or a
+reminder.
+
+** Literature Notes
+#+CINDEX: literature notes
+#+CINDEX: sources
+#+CINDEX: books and articles
+
+- Directory :: {{{file(literature/)}}}
+- Template key :: {{{kbd(l)}}}
+- Tag :: =literature=
+
+A literature note records what a /source/ says: a book, article,
+talk, paper, or video.  One source, one note.  Its sections are:
+
+- Source :: The URL or citation.  You are prompted for it.
+- Summary :: The source's argument in a few sentences, in your words.
+- Key points :: The specific claims, figures, or quotations worth
+  keeping.  Mark quotations as quotations.
+- My thoughts :: Your reactions, disagreements, and questions.  Each
+  thought here that survives reflection becomes a concept note.
+
+Title the note after the source, for example "Designing Data-Intensive
+Applications (Kleppmann)".  Use {{{kbd(C-c n r)}}} to attach the URL
+as a reference, which lets org-roam recognise it when other notes cite
+it.
+
+The distinction from a concept note is essential.  /A literature note
+is about what someone else said.  A concept note is about what you
+now believe./
+
+** Concept Notes
+#+CINDEX: concept notes
+#+CINDEX: permanent notes
+#+CINDEX: evergreen notes
+
+- Directory :: {{{file(concepts/)}}}
+- Template key :: {{{kbd(c)}}}
+- Tag :: =concept=
+
+Concept notes are the permanent layer of the Zettelkasten, and the
+only layer that compounds in value over time.  Every principle in
+[[*Principles]] applies to them in full.  The template provides:
+
+- Idea :: The idea, in your own words, complete enough to stand alone.
+- Links :: Links to related notes, each with a sentence saying why.
+- Source :: Where the idea came from: usually a link to a literature
+  note, a journal day, or "my own reasoning."
+
+Title a concept note with a statement: "Caching moves the consistency
+problem, it does not remove it."  Short titles such as "Caching" are
+reserved for hub notes.
+
+A concept note is finished when it is short, clear, and linked to at
+least one other note.  An unlinked concept note is an orphan; the
+system cannot find it for you, so it may as well not exist.
+
+** Entity Notes
+#+CINDEX: entity notes
+#+CINDEX: people, notes on
+#+CINDEX: tools, notes on
+
+- Directory :: {{{file(entities/)}}}
+- Template key :: {{{kbd(e)}}}
+- Tags :: =entity=, plus one of =person=, =org=, =tool=, =place=
+
+An entity note represents a /thing/ rather than an idea: a colleague,
+a company, a piece of software, a city.  You are prompted for the
+kind, which becomes a second tag.
+
+Entity notes are anchors.  Their main value is that other notes link
+/to/ them, so the backlinks buffer ({{{kbd(C-c n l)}}}) shows
+everything you know that involves the entity.  Keep the note's own
+text brief: a summary and a few facts.  Opinions and insights about
+the entity belong in concept notes that link to it.
+
+Add alternative names with {{{kbd(C-c n a)}}} so that searching for
+"PG" finds "PostgreSQL."
+
+** Project Notes
+#+CINDEX: project notes
+#+CINDEX: tasks, in projects
+
+- Directory :: {{{file(projects/)}}}
+- Template key :: {{{kbd(p)}}}
+- Tag :: =project=
+
+A project has a goal and, eventually, an end.  If it has no end, it
+is an area of responsibility or a subject, and it belongs in a hub
+note instead.  The template provides:
+
+- Goal :: What "done" means, in one or two sentences.
+- Tasks :: TODO items.  This directory is in the agenda, so tasks here
+  are visible from {{{kbd(C-c a)}}}.
+- Log :: Dated progress notes and decisions.
+- Related :: Links to the concepts, literature, and entities the
+  project draws on.
+- Outcome :: Filled in when the project ends: what happened and what
+  you learned.
+
+When a project ends, read its Log for lessons worth keeping and write
+them as concept notes.  The project note then remains as a record, and
+the knowledge moves into the permanent layer.
+
+** Hub Notes
+#+CINDEX: hub notes
+#+CINDEX: maps of content
+#+CINDEX: index notes
+
+A /hub note/ (also called a map of content) is an entry point into a
+cluster of related notes.  It contains little original text: mostly
+links, grouped and ordered, each with a phrase of context.
+
+Create one when you notice that a subject has gathered more than a
+handful of concept notes and you keep searching for the same ones.
+Use the concept template ({{{kbd(c)}}}), give it a short subject
+title such as "Caching," and add the tag =hub= with {{{kbd(C-c n t)}}}.
+
+Hub notes are the answer to the question "but where do I put things
+about X?"  You do not put things about X anywhere.  You write concept
+notes, and X's hub note points to them.
+
+** Existing Notes
+#+CINDEX: existing notes
+#+CINDEX: legacy notes
+#+CINDEX: top-level notes
+
+Notes created before this system live at the top level of the
+org-roam directory and have no type.  They are left in place
+deliberately.  They show a blank type in {{{kbd(C-c n f)}}} and remain
+in the agenda.
+
+Do not convert them in bulk.  When you next work in one, improve it
+using [[*Refactoring Notes]]: extract its ideas into concept notes and
+let what remains become a hub note.
+
+* Daily Practice
+#+CINDEX: daily practice
+#+CINDEX: capture
+
+** Capturing
+#+CINDEX: capture templates, journal
+
+Press {{{kbd(C-c n c)}}} to capture into today's journal.  You are
+asked for a template:
+
+- {{{kbd(d)}}} log :: A timestamped entry under Log.  Use this by
+  default.
+- {{{kbd(t)}}} task :: A TODO under Tasks.
+- {{{kbd(m)}}} meeting :: A timestamped entry under Meetings.  You are
+  prompted for the meeting name and tags.
+
+Type the entry and press {{{kbd(C-c C-c)}}} to file it, or
+{{{kbd(C-c C-k)}}} to abandon it.  To capture into a different day,
+use {{{kbd(C-c n C)}}} and choose the date from the calendar.
+
+** Moving Between Days
+#+CINDEX: journal, navigation
+
+- {{{kbd(C-c n d)}}} :: Open today's journal, creating it if needed.
+- {{{kbd(C-c n D)}}} :: Open the journal for a date chosen from the
+  calendar.
+- {{{kbd(C-c n <)}}} or {{{kbd(C-c n \,)}}} :: Previous existing
+  journal day.
+- {{{kbd(C-c n >)}}} or {{{kbd(C-c n .)}}} :: Next existing journal
+  day.
+
+** A Typical Day
+#+CINDEX: routine, daily
+
+1. Open today's journal with {{{kbd(C-c n d)}}} and write one or two
+   lines under Focus.
+2. Throughout the day, capture with {{{kbd(C-c n c)}}}.  Do not stop
+   to organise.
+3. When reading something substantial, create a literature note with
+   {{{kbd(C-c n n l)}}} and write in it as you go.
+4. At the end of the day, spend five minutes on Review: note which
+   entries are worth developing.
+
+* The Weekly Review
+#+CINDEX: weekly review
+#+CINDEX: processing notes
+
+The weekly review is where fleeting notes become knowledge.  Skip it
+and the journal becomes a diary; do it and the Zettelkasten grows.
+Allow thirty to sixty minutes.
+
+1. Open the oldest unprocessed journal day with {{{kbd(C-c n D)}}}.
+2. For each Log and Meetings entry, decide:
+   - It is an idea worth keeping :: Write a concept note with
+     {{{kbd(C-c n n c)}}}.  Link it from the journal entry, and link
+     it to at least one existing note.
+   - It concerns a source :: Add it to that source's literature note.
+   - It concerns a project :: Add it to the project's Log.
+   - It is none of these :: Leave it.  Not everything deserves to be
+     kept.
+3. Move forward with {{{kbd(C-c n >)}}} and repeat until you reach
+   today.
+4. Read the My thoughts section of each literature note touched this
+   week, and promote any thought that has matured into a concept note.
+5. Check open projects in the agenda ({{{kbd(C-c a)}}}).  Close any
+   that are finished and write their Outcome.
+
+The measure of a good review is not how many notes you create, but how
+many /links/ you create.  Three well-connected concept notes are worth
+more than twenty isolated ones.
+
+* Linking
+#+CINDEX: linking
+
+** Inserting Links
+#+CINDEX: links, inserting
+#+CINDEX: completion
+
+Press {{{kbd(C-c n i)}}} (~org-roam-node-insert~) and choose a note
+by title or alias.  If you type a title that does not exist, org-roam
+offers to create it using the template menu.
+
+Completion is also available as you type: begin a note's title in
+running text and complete it with your usual completion key to turn it
+into a link.
+
+Always write the link inside a sentence that explains it.  See
+[[*Links Carry Meaning]].
+
+** Backlinks
+#+CINDEX: backlinks
+
+Press {{{kbd(C-c n l)}}} to toggle the org-roam buffer.  It lists every
+note that links /to/ the current one, with the surrounding text.
+Backlinks are where the Zettelkasten "thinks with you": they show
+connections you made in the past and may have forgotten.
+
+Consult the backlinks buffer whenever you open a concept or entity
+note.
+
+** Tags, Aliases, and References
+#+CINDEX: tags
+#+CINDEX: aliases
+#+CINDEX: references
+#+CINDEX: ROAM_REFS
+
+- Tags ({{{kbd(C-c n t)}}}) :: Tags describe a note's /role/ or
+  /kind/, never its subject.  Good tags: =hub=, =person=, =question=,
+  =draft=.  Poor tags: =linux=, =cooking=.  Subjects are expressed by
+  links to hub notes.
+- Aliases ({{{kbd(C-c n a)}}}) :: Alternative titles.  Add
+  abbreviations and common misspellings so the note is found however
+  you search.
+- References ({{{kbd(C-c n r)}}}) :: A URL or citation key identifying
+  the source a note is about.  Use it on literature notes.
+
+** Finding Notes
+#+CINDEX: finding notes
+#+CINDEX: search
+
+Press {{{kbd(C-c n f)}}} (~org-roam-node-find~).  Each candidate shows
+the note's type, title, and tags, so you can type =concepts= or
+=person= to narrow the list.  Selecting a title that does not exist
+creates it.
+
+* Refactoring Notes
+#+CINDEX: refactoring
+#+CINDEX: splitting notes
+
+Notes are not written once.  As understanding grows, a note may turn
+out to hold several ideas, or two notes may turn out to be the same
+idea.
+
+** Splitting a Note
+#+CINDEX: extract subtree
+
+To split a note, place point on the heading that holds a separate idea
+and press {{{kbd(C-c n x)}}} (~org-roam-extract-subtree~).  The
+heading and its contents become a new concept note in
+{{{file(concepts/)}}}, and a link to it replaces the original text.
+
+Afterwards, open the new note, retitle it as a statement, and add a
+Links section.
+
+** Merging Notes
+#+CINDEX: merging notes
+
+When two notes state the same idea, keep the better one, move any
+unique content from the other into it, and add the other's title as an
+alias with {{{kbd(C-c n a)}}}.  Then update the links that pointed to
+the discarded note and delete it.
+
+** Turning a Topic Note into a Hub
+#+CINDEX: topic notes, converting
+
+A long note named after a subject ("Linux," "Food") is the most common
+refactoring target.  Proceed as follows:
+
+1. Read through it and identify each distinct idea.
+2. Extract each idea with {{{kbd(C-c n x)}}}.
+3. Move reference material, such as command snippets or config, into
+   entity or literature notes as appropriate.
+4. What remains should be a list of links with context.  Tag it =hub=.
+
+Do this gradually, one note at a time, when you are already working in
+it.
+
+* Tasks and the Agenda
+#+CINDEX: agenda
+#+CINDEX: TODO items
+
+Tasks belong in two places only: the Tasks section of a journal day,
+and the Tasks section of a project note.  Both are scanned by the
+agenda ({{{kbd(C-c a)}}}).
+
+Concept, literature, and entity notes are deliberately /not/ in the
+agenda.  They are knowledge, not work, and scanning them would bury
+real tasks in noise.  A TODO written in one of them will not appear in
+the agenda.  If an idea implies work, record the task in a journal or
+project note and link to the idea.
+
+The top-level legacy notes remain in the agenda, so tasks in them are
+still visible.
+
+* Key Reference
+#+CINDEX: keys, reference
+#+CINDEX: bindings
+
+All bindings share the prefix {{{kbd(C-c n)}}}.
+
+** Finding and Linking
+- {{{kbd(C-c n f)}}} :: Find or create a note (~org-roam-node-find~).
+- {{{kbd(C-c n i)}}} :: Insert a link to a note (~org-roam-node-insert~).
+- {{{kbd(C-c n n)}}} :: Create a note from a template (~org-roam-capture~).
+- {{{kbd(C-c n l)}}} :: Toggle the backlinks buffer
+  (~org-roam-buffer-toggle~).
+
+** Journal
+- {{{kbd(C-c n c)}}} :: Capture into today's journal
+  (~org-roam-dailies-capture-today~).
+- {{{kbd(C-c n C)}}} :: Capture into a chosen day
+  (~org-roam-dailies-capture-date~).
+- {{{kbd(C-c n d)}}} :: Open today's journal
+  (~nemacs-roam-dailies-goto-today~).
+- {{{kbd(C-c n D)}}} :: Open a chosen day (~org-roam-dailies-goto-date~).
+- {{{kbd(C-c n <)}}}, {{{kbd(C-c n \,)}}} :: Previous day
+  (~org-roam-dailies-goto-previous-note~).
+- {{{kbd(C-c n >)}}}, {{{kbd(C-c n .)}}} :: Next day
+  (~org-roam-dailies-goto-next-note~).
+
+** Maintaining Notes
+- {{{kbd(C-c n t)}}} :: Add a tag (~org-roam-tag-add~).
+- {{{kbd(C-c n a)}}} :: Add an alias (~org-roam-alias-add~).
+- {{{kbd(C-c n r)}}} :: Add a reference (~org-roam-ref-add~).
+- {{{kbd(C-c n x)}}} :: Extract the current heading into a new concept
+  note (~org-roam-extract-subtree~).
+- {{{kbd(C-c n h)}}} :: Open this manual.
+
+** Capture Templates
+- Notes, after {{{kbd(C-c n n)}}} :: {{{kbd(c)}}} concept,
+  {{{kbd(l)}}} literature, {{{kbd(e)}}} entity, {{{kbd(p)}}} project.
+- Journal, after {{{kbd(C-c n c)}}} :: {{{kbd(d)}}} log, {{{kbd(t)}}}
+  task, {{{kbd(m)}}} meeting.
+- Inside a capture buffer :: {{{kbd(C-c C-c)}}} to finish,
+  {{{kbd(C-c C-k)}}} to abort.
+
+* Configuration Reference
+#+CINDEX: configuration
+#+CINDEX: directories
+
+** Files
+- {{{file(~/elisp/org-roam.el)}}} :: org-roam settings,
+  capture templates, and key bindings.
+- {{{file(~/elisp/org.el)}}} :: General Org settings,
+  including the agenda file list.
+- {{{file(~/elisp/info/zettelkasten.org)}}} :: The source of
+  this manual.
+
+** Directories
+All notes live under {{{file(~/workspace/home/org-roam/)}}}:
+
+- {{{file(journal/)}}} :: Journal notes, one file per day, named
+  =YYYY-MM-DD.org=.
+- Type directories :: {{{file(literature/)}}}, {{{file(concepts/)}}},
+  {{{file(entities/)}}}, and {{{file(projects/)}}}.  One note per
+  file, named with a timestamp and a slug of the title.
+- Top level :: Legacy notes created before this system.
+
+org-roam indexes every subdirectory automatically.  The subdirectories
+are created when org-roam first loads.
+
+** Updating This Manual
+#+CINDEX: manual, updating
+
+Edit {{{file(zettelkasten.org)}}}, then run =make info= at the root
+of the dotfiles repository (wherever it was cloned).  This regenerates {{{file(zettelkasten.info)}}}
+and its {{{file(dir)}}} entry.  Commit only the Org source; the
+generated files are ignored by git and rebuilt on each machine.
+
+On a new machine, run =make= at the root of the repository.  It
+builds the manual and then links the dotfiles into your home directory
+with stow, where {{{file(elisp/)}}} appears as {{{file(~/elisp/)}}}.  Building requires Emacs
+and the =install-info= program (from the texinfo package).
+
+* Troubleshooting
+#+CINDEX: troubleshooting
+#+CINDEX: problems
+
+- I cannot decide whether something is a concept or a literature note ::
+  Ask whose claim it is.  If it is the author's, it is literature.  If
+  it is yours, even if prompted by the author, it is a concept.
+- My concept note keeps growing :: It holds more than one idea.  Split
+  it with {{{kbd(C-c n x)}}}.
+- I cannot think of a statement for the title :: You do not yet
+  understand the idea well enough.  Leave it in the journal or in a
+  literature note's My thoughts until you do.
+- A note does not appear in {{{kbd(C-c n f)}}} :: Save the file.  If it
+  still does not appear, run {{{kbd(M-x org-roam-db-sync)}}}.
+- A task does not appear in the agenda :: It is in a concept,
+  literature, or entity note.  See [[*Tasks and the Agenda]].
+- Capture asks whether to create a directory :: The type directories
+  were deleted.  Answer yes, or restart Emacs to recreate them.
+
+* Index
+:PROPERTIES:
+:INDEX:    cp
+:END:
