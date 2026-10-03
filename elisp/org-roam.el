@@ -19,6 +19,12 @@
   (interactive)
   (org-roam-dailies-goto-today "d"))
 
+(defun nemacs-roam-dailies-goto-date (&optional prefer-future)
+  "Go to a daily note chosen from the calendar, without a template prompt.
+Prefer past dates, unless PREFER-FUTURE is non-nil."
+  (interactive "P")
+  (org-roam-dailies-goto-date prefer-future "d"))
+
 ;; The Zettelkasten user manual (Info format).  Source lives in
 ;; info/zettelkasten.org; rebuild with "make info".
 (defconst nemacs-info-directory (expand-file-name "~/elisp/info/")
@@ -52,7 +58,7 @@
              ("C-c n ,"   . org-roam-dailies-goto-previous-note)
              ("C-c n c"   . org-roam-dailies-capture-today)
              ("C-c n n"   . org-roam-capture)
-             ("C-c n D"   . org-roam-dailies-goto-date)
+             ("C-c n D"   . nemacs-roam-dailies-goto-date)
              ("C-c n C"   . org-roam-dailies-capture-date)
              ("C-c n t"   . org-roam-tag-add)
              ("C-c n a"   . org-roam-alias-add)

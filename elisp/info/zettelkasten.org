@@ -349,7 +349,8 @@ use {{{kbd(C-c n C)}}} and choose the date from the calendar.
 
 - {{{kbd(C-c n d)}}} :: Open today's journal, creating it if needed.
 - {{{kbd(C-c n D)}}} :: Open the journal for a date chosen from the
-  calendar.
+  calendar.  If no journal exists for that date, an empty one is
+  created.
 - {{{kbd(C-c n <)}}} or {{{kbd(C-c n \,)}}} :: Previous existing
   journal day.
 - {{{kbd(C-c n >)}}} or {{{kbd(C-c n .)}}} :: Next existing journal
@@ -375,21 +376,39 @@ The weekly review is where fleeting notes become knowledge.  Skip it
 and the journal becomes a diary; do it and the Zettelkasten grows.
 Allow thirty to sixty minutes.
 
-1. Open the oldest unprocessed journal day with {{{kbd(C-c n D)}}}.
-2. For each Log and Meetings entry, decide:
-   - It is an idea worth keeping :: Write a concept note with
-     {{{kbd(C-c n n c)}}}.  Link it from the journal entry, and link
-     it to at least one existing note.
-   - It concerns a source :: Add it to that source's literature note.
+There is no special review mode.  You review by reading each journal
+day in its ordinary Org buffer and editing as you go.  The only
+commands you need are the journal navigation keys and
+{{{kbd(C-c n i)}}}.
+
+1. Find where the last review ended.  Open today's journal with
+   {{{kbd(C-c n d)}}} and step back with {{{kbd(C-c n <)}}} until you
+   reach the day after the log entry "Weekly review done" (see step
+   6).  These keys visit only days that have a journal, so they never
+   create empty files.  To jump further back at once, use
+   {{{kbd(C-c n D)}}} and pick a date you know has a journal.
+2. Read each entry under Log and Meetings, and the day's Review
+   section, and decide:
+   - It is an idea worth keeping :: Place point at the end of the
+     entry and press {{{kbd(C-c n i)}}}.  Type a new title, phrased as
+     a statement, and choose {{{kbd(c)}}} for concept.  The concept
+     note is created and a link to it is inserted in the journal entry
+     in one step.  Write the idea, link it to at least one existing
+     note, and press {{{kbd(C-c C-c)}}} to return.
+   - It concerns a source :: Open the literature note with
+     {{{kbd(C-c n f)}}} and add it there.
    - It concerns a project :: Add it to the project's Log.
    - It is none of these :: Leave it.  Not everything deserves to be
      kept.
-3. Move forward with {{{kbd(C-c n >)}}} and repeat until you reach
-   today.
+3. Move to the next day with {{{kbd(C-c n >)}}} and repeat until you
+   reach today.
 4. Read the My thoughts section of each literature note touched this
    week, and promote any thought that has matured into a concept note.
 5. Check open projects in the agenda ({{{kbd(C-c a)}}}).  Close any
    that are finished and write their Outcome.
+6. Mark the review complete.  Press {{{kbd(C-c n c)}}}, choose
+   {{{kbd(d)}}}, and log "Weekly review done."  Next week's review
+   starts from the day after this entry.
 
 The measure of a good review is not how many notes you create, but how
 many /links/ you create.  Three well-connected concept notes are worth
@@ -528,7 +547,8 @@ All bindings share the prefix {{{kbd(C-c n)}}}.
   (~org-roam-dailies-capture-date~).
 - {{{kbd(C-c n d)}}} :: Open today's journal
   (~nemacs-roam-dailies-goto-today~).
-- {{{kbd(C-c n D)}}} :: Open a chosen day (~org-roam-dailies-goto-date~).
+- {{{kbd(C-c n D)}}} :: Open a chosen day
+  (~nemacs-roam-dailies-goto-date~).
 - {{{kbd(C-c n <)}}}, {{{kbd(C-c n \,)}}} :: Previous day
   (~org-roam-dailies-goto-previous-note~).
 - {{{kbd(C-c n >)}}}, {{{kbd(C-c n .)}}} :: Next day
