@@ -1,0 +1,4 @@
+# vim: set ft=zsh :
+# Must be sourced after compinit and all other widgets, per zsh-syntax-highlighting's docs.
+
+source $ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

@@ -36,7 +36,6 @@ then
     source $zshrc_config
   done
 fi
-fpath=(~/.zsh/completion $fpath)
 
 export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 

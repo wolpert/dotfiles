@@ -1,28 +1,32 @@
 # vim: set ft=zsh :
-# Install zplug
-# Check if zplug is installed
-if [[ ! -d ~/.zplug ]]; then
-  git clone https://github.com/zplug/zplug ~/.zplug
-  source ~/.zplug/init.zsh && zplug update --self
-fi
+# Plugins are plain git clones, sourced directly (no plugin manager).
+# Missing plugins are cloned on first start; run `zsh-plugins-update` to update.
 
-# Essential
-source ~/.zplug/init.zsh
+ZSH_PLUGIN_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins
+zsh_plugins=(
+  zsh-users/zsh-completions
+  zsh-users/zsh-autosuggestions
+  zsh-users/zsh-syntax-highlighting  # sourced in 99-syntax-highlighting
+)
 
-# plugins
-#zplug "zdharma-mirror/fast-syntax-highlighting"
-zplug "zsh-users/zsh-completions"
-zplug "zsh-users/zsh-autosuggestions"
-#zplug "jreese/zsh-titles", as:plugin
+for zsh_plugin in $zsh_plugins; do
+  if [[ ! -d $ZSH_PLUGIN_DIR/${zsh_plugin:t} ]]; then
+    git clone --depth 1 https://github.com/$zsh_plugin $ZSH_PLUGIN_DIR/${zsh_plugin:t}
+  fi
+done
+unset zsh_plugin
 
-# Install packages that have not been installed yet
-if ! zplug check --verbose; then
-    printf "Install? [y/N]: "
-    if read -q; then
-        echo; zplug install
-    else
-        echo
-    fi
-fi
+zsh-plugins-update() {
+  local p
+  for p in $zsh_plugins; do
+    echo "Updating ${p:t}"
+    git -C $ZSH_PLUGIN_DIR/${p:t} pull --ff-only
+  done
+  rm -f ${ZDOTDIR:-$HOME}/.zcompdump*
+  echo "Run 'exec zsh' to reload."
+}
 
-zplug load
+# Must be on fpath before compinit (20-completion)
+fpath=($ZSH_PLUGIN_DIR/zsh-completions/src $fpath)
+
+source $ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh
