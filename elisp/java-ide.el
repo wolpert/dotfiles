@@ -157,7 +157,9 @@
         '[(:name "JavaSE-17"
            :path "/usr/lib/jvm/java-17-openjdk-amd64")
           (:name "JavaSE-21"
-           :path "/usr/lib/jvm/java-21-openjdk-amd64"
+           :path "/usr/lib/jvm/java-21-openjdk-amd64")
+          (:name "JavaSE-25"
+           :path "/usr/lib/jvm/java-25-openjdk-amd64"
            :default t)])
 
   ;; Code generation settings
@@ -205,21 +207,31 @@
 ;; ============================================================================
 
 (defun my-lsp-java-set-workspace ()
-  "Set project-specific workspace directory for LSP Java."
-  (when (and (eq major-mode 'java-mode)
-             (not lsp-java-workspace-dir))
-    (let* ((project-root (or (lsp-workspace-root)
-                             (projectile-project-root)
+  "Set project-specific workspace directory for LSP Java.
+lsp-java gives `lsp-java-workspace-dir' a global default, so always
+override it buffer-locally, keyed on the project root."
+  (when (derived-mode-p 'java-mode 'java-ts-mode)
+    (let* ((project-root (or (projectile-project-root)
                              default-directory))
            (project-name (file-name-nondirectory
-                         (directory-file-name project-root)))
+                          (directory-file-name project-root)))
            (workspace-dir (expand-file-name
-                          (concat "~/.emacs.d/workspace/" project-name "/"))))
+                           (concat "~/.emacs.d/workspace/" project-name "/"))))
       (setq-local lsp-java-workspace-dir workspace-dir)
+      (setq-local lsp-java-workspace-cache-dir
+                  (expand-file-name ".cache/" workspace-dir))
       (message "LSP Java workspace: %s" workspace-dir))))
 
-;; Set workspace before LSP starts
+;; Set workspace before LSP starts (lsp-deferred starts it later).
 (add-hook 'java-mode-hook #'my-lsp-java-set-workspace)
+(add-hook 'java-ts-mode-hook #'my-lsp-java-set-workspace)
+
+;; jdtls is registered as multi-root, so one running server would absorb
+;; every project and ignore the per-project workspace. Turn that off so
+;; each project root gets its own jdtls with its own workspace dir.
+(with-eval-after-load 'lsp-java
+  (when-let* ((client (gethash 'jdtls lsp-clients)))
+    (setf (lsp--client-multi-root client) nil)))
 
 ;; ============================================================================
 ;; DAP Mode - Debugging Support
