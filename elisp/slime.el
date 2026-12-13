@@ -26,7 +26,7 @@
   ;; slime-company: company-mode completion backend
   (slime-setup '(slime-fancy slime-asdf slime-company)))
 
-;; Structural editing and paren colouring in Lisp buffers and the REPL.
+;; Structural editing and paren coloring in Lisp buffers and the REPL.
 (dolist (hook '(lisp-mode-hook slime-repl-mode-hook))
   (add-hook hook #'lispy-mode)
   (add-hook hook #'rainbow-delimiters-mode))
